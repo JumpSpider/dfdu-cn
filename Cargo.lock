@@ -1314,6 +1314,7 @@ dependencies = [
  "dfdu-dupes",
  "dfdu-engine",
  "dfdu-hangfs",
+ "dfdu-l10n",
  "dfdu-rules",
  "dfdu-scan",
  "dfdu-session",

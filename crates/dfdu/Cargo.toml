@@ -25,6 +25,7 @@ dfdu-store.workspace = true
 dfdu-clean.workspace = true
 dfdu-dupes.workspace = true
 dfdu-session.workspace = true
+dfdu-l10n.workspace = true
 clap.workspace = true
 clap_mangen.workspace = true
 clap_complete.workspace = true

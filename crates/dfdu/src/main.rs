@@ -140,6 +140,10 @@ struct Cli {
     /// and picks dark or light, or ansi when the colour is unknown.
     #[arg(long, value_name = "THEME", default_value = "auto")]
     theme: String,
+    /// Interface language: `zh` (Simplified Chinese) or `en` (English). Without it, the first
+    /// of DFDU_LANG, LC_ALL, LC_MESSAGES and LANG that names one is used.
+    #[arg(long, value_name = "LANG")]
+    lang: Option<String>,
     /// Colours: auto (from the terminal and NO_COLOR), never, 16, 256 or truecolor. A level given
     /// here is used even when NO_COLOR is set.
     #[expect(
@@ -399,6 +403,18 @@ fn main() -> ExitCode {
 /// Runs the subcommand. Those that can stop early return the exit code they stop with as
 /// `Err`, so their steps chain with `?`.
 fn run(cli: Cli) -> Result<ExitCode, ExitCode> {
+    // The interface language is a process constant: set it before anything shows text.
+    let lang = match cli.lang.as_deref() {
+        None => dfdu_l10n::detect(),
+        Some(value) => match dfdu_l10n::parse(value) {
+            Some(lang) => lang,
+            None => {
+                eprintln!("dfdu: --lang: {value:?} is not a language dfdu knows (zh or en)");
+                return Err(ExitCode::from(2));
+            }
+        },
+    };
+    dfdu_l10n::set_lang(lang);
     let rules = || RuleArgs::default().load().ok_or(ExitCode::from(1));
     match cli.cmd {
         Some(Cmd::Scan(args)) => scan::run(args),
@@ -495,5 +511,13 @@ mod tests {
         assert!(Cli::try_parse_from(["dfdu", "--bars", "blocks"]).is_err());
         // Browser options are not options of `dfdu scan`.
         assert!(Cli::try_parse_from(["dfdu", "--theme", "dark", "scan", "/x"]).is_err());
+    }
+
+    #[test]
+    fn the_lang_flag_parses() {
+        let cli = Cli::try_parse_from(["dfdu", "--lang", "zh", "/x"]).expect("lang");
+        assert_eq!(cli.lang.as_deref(), Some("zh"));
+        let cli = Cli::try_parse_from(["dfdu", "/x"]).expect("default");
+        assert_eq!(cli.lang, None);
     }
 }
