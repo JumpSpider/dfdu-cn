@@ -220,3 +220,18 @@ fn only_the_marks_a_review_view_lists_are_sent() {
         "the marks stay until the delete is done"
     );
 }
+
+#[test]
+fn the_text_table_has_the_dialog_entries() {
+    for key in [
+        "confirm.not_typed",
+        "confirm.moving",
+        "confirm.staging",
+        "confirm.deleting",
+    ] {
+        assert!(
+            dfdu_l10n::zh_text(key).is_some(),
+            "{key} has no Chinese text"
+        );
+    }
+}

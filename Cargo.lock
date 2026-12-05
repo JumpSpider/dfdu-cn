@@ -1491,6 +1491,7 @@ dependencies = [
  "crossbeam-channel",
  "dfdu-dupes",
  "dfdu-engine",
+ "dfdu-l10n",
  "dfdu-rules",
  "dfdu-scan",
  "dfdu-store",

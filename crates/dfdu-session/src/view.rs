@@ -8,6 +8,7 @@
 //! An intent of a view can leave the front end something to do ([`Then`]): carry out effects,
 //! or show a path in Files, which moves the front end's scroll too.
 
+use dfdu_l10n::Lang;
 use dfdu_tree::HostPath;
 
 use crate::actions::Action;
@@ -42,6 +43,20 @@ impl View {
             View::Cleanup => "Cleanup",
             View::Duplicates => "Duplicates",
             View::Largest => "Largest",
+        }
+    }
+
+    /// The name of the tab, in help and in the footer, in `lang`.
+    pub fn name_in(self, lang: Lang) -> &'static str {
+        match lang {
+            Lang::En => self.name(),
+            Lang::ZhCn => match self {
+                View::Files => "文件",
+                View::Map => "地图",
+                View::Cleanup => "清理",
+                View::Duplicates => "重复",
+                View::Largest => "最大",
+            },
         }
     }
 
@@ -91,7 +106,13 @@ impl SessionState {
 /// else.
 pub fn switch(s: &mut SessionState, view: View) -> Then {
     if view == View::Cleanup && s.snap.rules.is_none() {
-        s.status = Some("no rules: the cleanup view needs classification".into());
+        s.status = Some(
+            dfdu_l10n::t!(
+                "status.no_rules",
+                "no rules: the cleanup view needs classification"
+            )
+            .into(),
+        );
         return Then::nothing();
     }
     // Before the switch, while the rows are still the tree's.
@@ -102,7 +123,8 @@ pub fn switch(s: &mut SessionState, view: View) -> Then {
     };
     let again = s.view == view;
     if s.view == View::Duplicates && !again && crate::dupes::cancel(s) {
-        s.status = Some("duplicates: comparison stopped".into());
+        s.status =
+            Some(dfdu_l10n::t!("status.dupes_stopped", "duplicates: comparison stopped").into());
     }
     s.view = view;
     let effects = match view {
@@ -221,5 +243,25 @@ mod tests {
         );
         s.view = View::Cleanup;
         assert_eq!(s.current_view(), View::Files);
+    }
+
+    #[test]
+    fn view_names_have_a_chinese_form() {
+        for view in View::ALL {
+            assert_eq!(view.name_in(Lang::En), view.name());
+            assert!(!view.name_in(Lang::ZhCn).is_empty());
+        }
+        assert_eq!(View::Files.name_in(Lang::ZhCn), "文件");
+        assert_eq!(View::Cleanup.name_in(Lang::ZhCn), "清理");
+    }
+
+    #[test]
+    fn the_text_table_has_the_status_entries() {
+        for key in ["status.no_rules", "status.dupes_stopped"] {
+            assert!(
+                dfdu_l10n::zh_text(key).is_some(),
+                "{key} has no Chinese text"
+            );
+        }
     }
 }

@@ -293,7 +293,10 @@ pub fn act(s: &mut SessionState, intent: Intent) -> Then {
         Intent::Confirm | Intent::Text(TextOp::Submit) => {
             let typed = c.typed.text() == WORD;
             if c.typing && !typed {
-                s.status = Some("not deleted: type delete to confirm".into());
+                s.status = Some(
+                    dfdu_l10n::t!("confirm.not_typed", "not deleted: type delete to confirm")
+                        .into(),
+                );
             }
             !c.typing || typed
         }
@@ -316,9 +319,9 @@ pub fn act(s: &mut SessionState, intent: Intent) -> Then {
             mode,
         }));
         s.status = Some(match mode {
-            Mode::Trash => "moving to the Trash…".into(),
-            Mode::Stage => "staging…".into(),
-            Mode::Permanent => "deleting…".into(),
+            Mode::Trash => dfdu_l10n::t!("confirm.moving", "moving to the Trash…").into(),
+            Mode::Stage => dfdu_l10n::t!("confirm.staging", "staging…").into(),
+            Mode::Permanent => dfdu_l10n::t!("confirm.deleting", "deleting…").into(),
         });
     }
     s.confirm = None;

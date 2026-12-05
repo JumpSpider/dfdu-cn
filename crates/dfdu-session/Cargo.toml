@@ -19,6 +19,7 @@ dfdu-engine.workspace = true
 dfdu-sys.workspace = true
 dfdu-store.workspace = true
 dfdu-dupes.workspace = true
+dfdu-l10n.workspace = true
 crossbeam-channel.workspace = true
 nucleo-matcher.workspace = true
 toml.workspace = true
