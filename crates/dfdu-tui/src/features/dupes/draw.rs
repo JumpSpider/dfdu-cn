@@ -141,7 +141,11 @@ fn keep_line(t: &Theme, keep: Keep) -> Line<'static> {
         });
     }
     spans.push(Span::styled(
-        format!("   {} change", first_key(Action::DupesKeep)),
+        dfdu_l10n::tf!(
+            "dupes.keep_hint",
+            "   {} change",
+            first_key(Action::DupesKeep)
+        ),
         t.fg_dim,
     ));
     Line::from(spans)
@@ -149,7 +153,8 @@ fn keep_line(t: &Theme, keep: Keep) -> Line<'static> {
 
 /// What the view does, the first line of its empty states.
 fn what_it_does() -> String {
-    format!(
+    dfdu_l10n::tf!(
+        "dupes.what_it_does",
         "Finds files with identical contents anywhere in the scan (files of {} or more).",
         human(min_size())
     )
@@ -158,34 +163,53 @@ fn what_it_does() -> String {
 /// Before anything was compared: how many files a comparison would read, and the key that
 /// starts it.
 fn not_compared(f: &mut Frame, app: &App, area: Rect) {
-    let back = (first_key(Action::Close), "back to Files");
+    let back = (
+        first_key(Action::Close),
+        dfdu_l10n::t!("empty.back_files", "back to Files"),
+    );
     let (why, keys) = match (app.session.snap.busy, app.session.dupes.candidates) {
         _ if !app.session.outside.local => (
-            "It reads this machine's files, and this scan is remote or from a file: there is \
-             nothing here to compare."
-                .to_owned(),
+            dfdu_l10n::t!(
+                "dupes.remote",
+                "It reads this machine's files, and this scan is remote or from a file: there is nothing here to compare."
+            )
+            .to_owned(),
             vec![back],
         ),
         (true, _) => (
-            "The scan is still running: compare once it is done.".to_owned(),
+            dfdu_l10n::t!("dupes.busy", "The scan is still running: compare once it is done.")
+                .to_owned(),
             vec![back],
         ),
-        (false, None) => ("Counting the files to compare…".to_owned(), vec![back]),
+        (false, None) => (
+            dfdu_l10n::t!("dupes.counting", "Counting the files to compare…").to_owned(),
+            vec![back],
+        ),
         (false, Some(0)) => (
-            "No two files that large have the same size: there is nothing to compare.".into(),
+            dfdu_l10n::t!(
+                "dupes.no_size_match",
+                "No two files that large have the same size: there is nothing to compare."
+            )
+            .into(),
             vec![back],
         ),
         (false, Some(n)) => (
-            format!(
-                "{} files share their size with another. Nothing is compared until you ask: \
-                 comparing reads the files and can take a while.",
+            dfdu_l10n::tf!(
+                "dupes.share_size",
+                "{} files share their size with another. Nothing is compared until you ask: comparing reads the files and can take a while.",
                 count(n as u64)
             ),
-            vec![(first_key(Action::Enter), "compare now"), back],
+            vec![
+                (
+                    first_key(Action::Enter),
+                    dfdu_l10n::t!("dupes.compare_now", "compare now"),
+                ),
+                back,
+            ],
         ),
     };
     let e = Empty {
-        title: "Duplicates",
+        title: crate::app::views::View::Duplicates.name_in(dfdu_l10n::lang()),
         text: vec![what_it_does(), why],
         keys,
     };
@@ -208,29 +232,51 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect) {
     let rows = rows(app);
     if rows.is_empty() {
         let e = Empty {
-            title: "Duplicates",
+            title: crate::app::views::View::Duplicates.name_in(dfdu_l10n::lang()),
             text: vec![
                 what_it_does(),
-                format!(
+                dfdu_l10n::tf!(
+                    "dupes.no_dupes",
                     "No duplicates among the {} files compared.",
                     count(found.compared)
                 ),
             ],
             keys: vec![
-                (first_key(Action::CompareAgain), "compare again"),
-                (first_key(Action::Close), "back to Files"),
+                (
+                    first_key(Action::CompareAgain),
+                    dfdu_l10n::t!("dupes.compare_again", "compare again"),
+                ),
+                (
+                    first_key(Action::Close),
+                    dfdu_l10n::t!("empty.back_files", "back to Files"),
+                ),
             ],
         };
         empty::draw(f, &t, area, &e);
         return;
     }
     let (sum, groups) = tally(app, found);
-    let mut extra = format!(" · {} group{}", count(groups as u64), plural(groups as u64));
+    let mut extra = match dfdu_l10n::lang() {
+        dfdu_l10n::Lang::En => {
+            format!(" · {} group{}", count(groups as u64), plural(groups as u64))
+        }
+        dfdu_l10n::Lang::ZhCn => format!(" · {} 组", count(groups as u64)),
+    };
     if found.skipped > 0 {
-        extra.push_str(&format!(" · {} skipped", count(found.skipped)));
+        extra.push_str(&dfdu_l10n::tf!(
+            "dupes.skipped",
+            " · {} skipped",
+            count(found.skipped)
+        ));
     }
     let head = vec![
-        review::summary(app, sum, "copies", &extra, area.width),
+        review::summary(
+            app,
+            sum,
+            dfdu_l10n::t!("noun.copies", "copies"),
+            &extra,
+            area.width,
+        ),
         keep_line(&t, app.session.dupes.keep),
     ];
     let head_h = crate::view::cells(head.len());

@@ -33,8 +33,10 @@ pub fn stalled(f: &mut Frame, app: &App, area: Rect) {
 /// open over it.
 pub fn status(f: &mut Frame, app: &App, area: Rect, list_view: bool) {
     let msg = match app.session.snap.deleting {
-        Some((done, total)) => format!("deleting {done}/{total}…"),
-        None if app.session.snap.undoing => "putting back…".into(),
+        Some((done, total)) => dfdu_l10n::tf!("footer.deleting", "deleting {}/{}…", done, total),
+        None if app.session.snap.undoing => {
+            dfdu_l10n::t!("footer.putting_back", "putting back…").into()
+        }
         None => app
             .session
             .status

@@ -198,7 +198,7 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) {
     };
     let title = match &app.session.extras.details.facts {
         Some(f) => format!(" {}{} ", f.name, if f.is_dir { "/" } else { "" }),
-        None => " Details ".into(),
+        None => dfdu_l10n::t!("details.title", " Details ").into(),
     };
     let mut block = Block::bordered()
         .border_type(border)
@@ -209,7 +209,9 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) {
     let max = lines.len().saturating_sub(inner.height as usize);
     let scroll = app.details.scroll.min(max);
     if scroll < max {
-        block = block.title_bottom(Line::styled(" ↓ more ", t.fg_dim).right_aligned());
+        block = block.title_bottom(
+            Line::styled(dfdu_l10n::t!("ui.more", " ↓ more "), t.fg_dim).right_aligned(),
+        );
     }
     f.render_widget(
         Paragraph::new(lines)

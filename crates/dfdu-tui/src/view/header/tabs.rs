@@ -57,9 +57,9 @@ pub fn tabs(app: &App, named: bool, badges: bool) -> Tabs {
             let badge = (badges.then(|| views::badge(app, view)).flatten())
                 .map(|b| format!(" {b}"))
                 .unwrap_or_default();
-            format!(" {key} {}{badge} ", view.name())
+            format!(" {} {}{badge} ", key, view.name_in(dfdu_l10n::lang()))
         } else if active {
-            format!("[{key} {}]", view.name())
+            format!("[{} {}]", key, view.name_in(dfdu_l10n::lang()))
         } else {
             key.to_owned()
         };

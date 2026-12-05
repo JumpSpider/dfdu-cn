@@ -57,15 +57,15 @@ impl Palette {
         let actions = keys::offered(read_only)
             .filter(|info| info.action != Action::Palette)
             .map(|info| Entry {
-                label: info.label.to_owned(),
+                label: dfdu_session::actions::label(info).to_owned(),
                 keys: info.keys,
                 group: group_name(info.group),
                 run: Run::Action(info.action),
             });
         let themes = Theme::builtin_names().iter().map(|&name| Entry {
-            label: format!("Theme: {name}"),
+            label: dfdu_l10n::tf!("palette.theme", "Theme: {}", name),
             keys: "",
-            group: "setting",
+            group: dfdu_l10n::t!("palette.group.setting", "setting"),
             run: Run::Theme(name.to_owned()),
         });
         let mut p = Palette {
@@ -99,13 +99,24 @@ impl Palette {
 }
 
 fn group_name(g: Group) -> &'static str {
-    match g {
+    let en = match g {
         Group::Navigate => "navigate",
         Group::Sort => "sort",
         Group::Display => "display",
         Group::Act => "act",
         Group::Panels => "panels",
         Group::Global => "global",
+    };
+    match dfdu_l10n::lang() {
+        dfdu_l10n::Lang::En => en,
+        dfdu_l10n::Lang::ZhCn => match g {
+            Group::Navigate => "导航",
+            Group::Sort => "排序",
+            Group::Display => "显示",
+            Group::Act => "操作",
+            Group::Panels => "面板",
+            Group::Global => "全局",
+        },
     }
 }
 
@@ -176,7 +187,10 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
     prompt.extend(input_spans(&p.input, Style::new(), t.key));
     let mut lines = vec![Line::from(prompt)];
     if p.shown.is_empty() {
-        lines.push(Line::styled(" nothing matches", t.fg_dim));
+        lines.push(Line::styled(
+            dfdu_l10n::t!("ui.no_match", " nothing matches"),
+            t.fg_dim,
+        ));
     }
     let top = p.follow_cursor(rows);
     for (row, (i, indices)) in p.shown.iter().enumerate().skip(top).take(rows) {
@@ -187,7 +201,12 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         }
         lines.push(line);
     }
-    let title = format!(" Commands {}/{} ", p.shown.len(), p.entries.len());
+    let title = dfdu_l10n::tf!(
+        "palette.title",
+        " Commands {}/{} ",
+        p.shown.len(),
+        p.entries.len()
+    );
     f.render_widget(Clear, rect);
     f.render_widget(
         Paragraph::new(lines).block(Block::bordered().title(title)),

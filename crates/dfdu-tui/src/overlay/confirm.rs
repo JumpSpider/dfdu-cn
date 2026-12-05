@@ -69,7 +69,13 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         .max()
         .unwrap_or(0)
         .max(60);
-    super::dialog(f, area, cells(width), " Delete ", lines)
+    super::dialog(
+        f,
+        area,
+        cells(width),
+        dfdu_l10n::t!("confirm.title", " Delete "),
+        lines,
+    )
 }
 
 /// What the dialog asks, for the method chosen.
@@ -77,20 +83,37 @@ fn question<'a>(c: &Confirm, t: &Theme) -> Vec<Line<'a>> {
     let sent: Vec<&Item> = c.sent().collect();
     let what = match sent.as_slice() {
         [one] => one.label(),
-        _ => format!("{} entries", sent.len()),
+        _ => dfdu_l10n::tf!("confirm.entries", "{} entries", sent.len()),
     };
     match c.mode() {
-        Mode::Trash => vec![Line::raw(format!(" Move {what} to the Trash?"))],
+        Mode::Trash => {
+            vec![Line::raw(dfdu_l10n::tf!(
+                "confirm.q.trash",
+                " Move {} to the Trash?",
+                what
+            ))]
+        }
         Mode::Stage => vec![
-            Line::raw(format!(" Stage {what} for deletion?")),
-            Line::raw(format!(
+            Line::raw(dfdu_l10n::tf!(
+                "confirm.q.stage",
+                " Stage {} for deletion?",
+                what
+            )),
+            Line::raw(dfdu_l10n::tf!(
+                "confirm.q.stage_undo",
                 " Deleted after {} s; U puts it back until then.",
                 dfdu_engine::STAGE_UNDO_WINDOW.as_secs()
             )),
         ],
         Mode::Permanent => vec![
-            Line::styled(format!(" Permanently delete {what}?"), t.status_error),
-            Line::raw(" This cannot be undone."),
+            Line::styled(
+                dfdu_l10n::tf!("confirm.q.permanent", " Permanently delete {}?", what),
+                t.status_error,
+            ),
+            Line::raw(dfdu_l10n::t!(
+                "confirm.q.permanent_warn",
+                " This cannot be undone."
+            )),
         ],
     }
 }
@@ -100,7 +123,11 @@ fn targets(lines: &mut Vec<Line<'_>>, c: &Confirm, t: &Theme) {
     if let [one] = c.targets() {
         lines.push(Line::styled(
             if one.scanning {
-                format!(" at least {} (still scanning)", human(one.size))
+                dfdu_l10n::tf!(
+                    "confirm.at_least_scanning",
+                    " at least {} (still scanning)",
+                    human(one.size)
+                )
             } else {
                 format!(" {}", human(one.size))
             },
@@ -114,25 +141,37 @@ fn targets(lines: &mut Vec<Line<'_>>, c: &Confirm, t: &Theme) {
                 it.label()
             ))];
             if it.inside {
-                spans.push(Span::styled("  inside another marked item", t.fg_dim));
+                spans.push(Span::styled(
+                    dfdu_l10n::t!("confirm.inside_another", "  inside another marked item"),
+                    t.fg_dim,
+                ));
             } else if it.scanning {
-                spans.push(Span::styled("  still scanning: at least this", t.fg_dim));
+                spans.push(Span::styled(
+                    dfdu_l10n::t!("confirm.still_scanning", "  still scanning: at least this"),
+                    t.fg_dim,
+                ));
             }
             lines.push(Line::from(spans));
         }
         if c.targets().len() > SHOWN {
-            lines.push(Line::styled(
-                format!(" {:>10}  and {} more", "", c.targets().len() - SHOWN),
-                t.fg_dim,
-            ));
+            let more = dfdu_l10n::tf!(
+                "confirm.and_more",
+                "  and {} more",
+                c.targets().len() - SHOWN
+            );
+            lines.push(Line::styled(format!(" {:>10}{more}", ""), t.fg_dim));
         }
-        let mut total = vec![Span::raw(format!(
-            " {:>10}  total · {} items",
-            human(c.total()),
+        let mut total = vec![Span::raw(dfdu_l10n::tf!(
+            "confirm.total",
+            " {}  total · {} items",
+            format!("{:>10}", human(c.total())),
             count(c.items())
         ))];
         if c.scanning() {
-            total.push(Span::styled("  still scanning: at least this", t.fg_dim));
+            total.push(Span::styled(
+                dfdu_l10n::t!("confirm.still_scanning", "  still scanning: at least this"),
+                t.fg_dim,
+            ));
         }
         lines.push(Line::from(total));
     }
@@ -149,25 +188,39 @@ fn frees(lines: &mut Vec<Line<'_>>, app: &App, c: &Confirm) {
         .filter(|e| e.id == c.estimate())
     {
         Some(e) => {
-            let mut s = format!(
+            let mut s = dfdu_l10n::tf!(
+                "confirm.frees",
                 " Frees {}{}",
-                if e.scanning { "at least " } else { "about " },
+                if e.scanning {
+                    dfdu_l10n::t!("word.at_least", "at least ")
+                } else {
+                    dfdu_l10n::t!("word.about", "about ")
+                },
                 human(e.bytes)
             );
             let stays: Vec<String> = [
-                (e.linked_out, "hard-linked from outside"),
-                (e.shared_out, "shared with data outside the scan"),
+                (
+                    e.linked_out,
+                    dfdu_l10n::t!("confirm.linked_out", "hard-linked from outside"),
+                ),
+                (
+                    e.shared_out,
+                    dfdu_l10n::t!("confirm.shared_out", "shared with data outside the scan"),
+                ),
             ]
             .iter()
             .filter(|(b, _)| *b > 0)
             .map(|(b, why)| format!("{} {why}", human(*b)))
             .collect();
             if !stays.is_empty() {
-                s.push_str("; stays: ");
+                s.push_str(dfdu_l10n::t!("confirm.stays", "; stays: "));
                 s.push_str(&stays.join(", "));
             }
             if e.may_free_less {
-                s.push_str("; may free less (clones)");
+                s.push_str(dfdu_l10n::t!(
+                    "confirm.may_free_less_clones",
+                    "; may free less (clones)"
+                ));
             }
             lines.push(Line::styled(
                 s,
@@ -179,7 +232,8 @@ fn frees(lines: &mut Vec<Line<'_>>, app: &App, c: &Confirm) {
             ));
         }
         None if c.shared_out() > 0 => lines.push(Line::styled(
-            format!(
+            dfdu_l10n::tf!(
+                "confirm.may_free_less",
                 " May free less: {} of it is also used outside the scan.",
                 human(c.shared_out())
             ),
@@ -193,17 +247,26 @@ fn frees(lines: &mut Vec<Line<'_>>, app: &App, c: &Confirm) {
 /// confirm.
 fn method<'a>(lines: &mut Vec<Line<'a>>, c: &'a Confirm, t: &Theme) {
     let (method, other) = match c.mode() {
-        Mode::Trash => ("Trash, recoverable", "delete permanently"),
-        Mode::Stage => ("stage, then delete", "delete permanently"),
-        Mode::Permanent => ("delete permanently", "move to the Trash"),
+        Mode::Trash => (
+            dfdu_l10n::t!("confirm.m.trash", "Trash, recoverable"),
+            dfdu_l10n::t!("confirm.m.permanent", "delete permanently"),
+        ),
+        Mode::Stage => (
+            dfdu_l10n::t!("confirm.m.stage", "stage, then delete"),
+            dfdu_l10n::t!("confirm.m.permanent", "delete permanently"),
+        ),
+        Mode::Permanent => (
+            dfdu_l10n::t!("confirm.m.permanent", "delete permanently"),
+            dfdu_l10n::t!("confirm.other.trash", "move to the Trash"),
+        ),
     };
     let staging = if c.mode() == Mode::Stage {
-        "the Trash"
+        dfdu_l10n::t!("confirm.the_trash", "the Trash")
     } else {
-        "stage"
+        dfdu_l10n::t!("confirm.stage_word", "stage")
     };
     lines.push(Line::from(vec![
-        Span::raw(format!(" Method: {method}   ")),
+        Span::raw(dfdu_l10n::tf!("confirm.method", " Method: {}   ", method)),
         Span::styled("p", t.key),
         Span::raw(format!(" {other}  ")),
         Span::styled("s", t.key),
@@ -211,9 +274,14 @@ fn method<'a>(lines: &mut Vec<Line<'a>>, c: &'a Confirm, t: &Theme) {
     ]));
     if c.mode() != Mode::Permanent && c.typing() {
         let why = if c.total() >= LARGE {
-            format!(" {} or more: confirm by typing the word.", human(LARGE))
+            dfdu_l10n::tf!(
+                "confirm.or_more",
+                " {} or more: confirm by typing the word.",
+                human(LARGE)
+            )
         } else {
-            format!(
+            dfdu_l10n::tf!(
+                "confirm.still_scanning_or_more",
                 " Still scanning, may be {} or more: confirm by typing the word.",
                 human(LARGE)
             )
@@ -222,23 +290,23 @@ fn method<'a>(lines: &mut Vec<Line<'a>>, c: &'a Confirm, t: &Theme) {
     }
     lines.push(if c.typing() {
         let mut spans = vec![
-            Span::raw(" type "),
+            Span::raw(dfdu_l10n::t!("confirm.type_word", " type ")),
             Span::styled(WORD, t.key),
-            Span::raw(" and Enter: "),
+            Span::raw(dfdu_l10n::t!("confirm.and_enter", " and Enter: ")),
         ];
         spans.extend(input_spans(c.typed(), Style::new(), t.key));
         spans.extend([
             Span::raw("   "),
             Span::styled("Esc", t.key),
-            Span::raw(" cancel"),
+            Span::raw(dfdu_l10n::t!("confirm.cancel", " cancel")),
         ]);
         Line::from(spans)
     } else {
         Line::from(vec![
             Span::styled(" y", t.key),
-            Span::raw(" confirm   "),
+            Span::raw(dfdu_l10n::t!("confirm.confirm_key", " confirm   ")),
             Span::styled("n Esc", t.key),
-            Span::raw(" cancel"),
+            Span::raw(dfdu_l10n::t!("confirm.cancel", " cancel")),
         ])
     });
 }

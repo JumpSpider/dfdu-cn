@@ -20,12 +20,17 @@ use crate::model::outside::tilde;
 /// `y`: copies the selected path, and says so.
 pub fn copy(app: &mut App) -> Option<Effect> {
     let Some((path, _)) = dfdu_session::selected_path::selected(&app.session) else {
-        app.session.status = Some("nothing selected to copy".into());
+        app.session.status =
+            Some(dfdu_l10n::t!("selected.nothing", "nothing selected to copy").into());
         return None;
     };
     let text = path.to_string();
     let shown = tilde(&path, app.session.home.as_deref());
-    app.session.status = Some(format!("copied {shown} (through the terminal, OSC 52)"));
+    app.session.status = Some(dfdu_l10n::tf!(
+        "selected.copied",
+        "copied {} (through the terminal, OSC 52)",
+        shown
+    ));
     Some(Effect::Copy(text))
 }
 

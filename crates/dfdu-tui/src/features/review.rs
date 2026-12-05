@@ -71,17 +71,23 @@ pub fn bar_style(t: &Theme) -> Style {
 /// browser). `noun` names what is counted, in the plural.
 pub fn summary(app: &App, tally: Tally, noun: &str, extra: &str, width: u16) -> Line<'static> {
     let t = &app.theme;
-    let selected = format!(
-        " Selected {} of {} · {} of {} {noun}",
+    let selected = dfdu_l10n::tf!(
+        "review.summary",
+        " Selected {} of {} · {} of {} {}",
         human(tally.ticked_size),
         human(tally.size),
         tally.ticked,
-        tally.items
+        tally.items,
+        noun
     );
     let right = if app.session.read_only {
         String::new()
     } else {
-        format!("{} delete selected ", first_key(Action::Trash))
+        dfdu_l10n::tf!(
+            "review.delete_selected",
+            "{} delete selected ",
+            first_key(Action::Trash)
+        )
     };
     let rw = Span::raw(&right).width();
     let room = usize::from(width).saturating_sub(rw + 1);

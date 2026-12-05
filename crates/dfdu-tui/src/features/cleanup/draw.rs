@@ -52,23 +52,43 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect) {
     let rows = rows(app);
     if rows.is_empty() {
         let e = Empty {
-            title: "Cleanup",
+            title: crate::app::views::View::Cleanup.name_in(dfdu_l10n::lang()),
             text: vec![
-                "Lists what the rules recognise in the whole scan (caches, build output, \
-                 dependencies), by how safe it is to delete."
-                    .into(),
+                dfdu_l10n::t!(
+                    "cleanup.view_desc",
+                    "Lists what the rules recognise in the whole scan (caches, build output, \
+                     dependencies), by how safe it is to delete."
+                )
+                .into(),
                 if app.session.snap.busy {
-                    "Nothing matched yet; the scan is still running.".into()
+                    dfdu_l10n::t!(
+                        "cleanup.nothing_yet",
+                        "Nothing matched yet; the scan is still running."
+                    )
+                    .into()
                 } else {
-                    "Nothing the rules know about was found.".into()
+                    dfdu_l10n::t!(
+                        "cleanup.nothing_found",
+                        "Nothing the rules know about was found."
+                    )
+                    .into()
                 },
             ],
-            keys: vec![(first_key(Action::Close), "back to Files")],
+            keys: vec![(
+                first_key(Action::Close),
+                dfdu_l10n::t!("empty.back_files", "back to Files"),
+            )],
         };
         empty::draw(f, &app.theme, area, &e);
         return;
     }
-    let mut head = vec![review::summary(app, tally(app), "items", "", area.width)];
+    let mut head = vec![review::summary(
+        app,
+        tally(app),
+        dfdu_l10n::t!("noun.items", "items"),
+        "",
+        area.width,
+    )];
     head.extend(notes(app));
     let head_h = cells(head.len()).min(area.height);
     let body = Rect {

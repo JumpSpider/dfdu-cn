@@ -40,21 +40,31 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect) {
     let dir = tilde(&app.session.snap.dir_path, app.session.home.as_deref());
     let width = area.width;
     if l.walked.is_none() {
-        let text = format!(" reading the files below {dir}…");
+        let text = dfdu_l10n::tf!("largest.reading", " reading the files below {}…", dir);
         let text = truncate_middle(&text, usize::from(width));
         f.render_widget(Paragraph::new(Line::styled(text, t.fg_dim)), area);
         return;
     }
     if l.files.is_empty() {
         let e = Empty {
-            title: "Largest",
+            title: crate::app::views::View::Largest.name_in(dfdu_l10n::lang()),
             text: vec![
-                "Lists the largest files anywhere below this directory, however deep.".into(),
-                format!("No files below {dir}."),
+                dfdu_l10n::t!(
+                    "largest.desc",
+                    "Lists the largest files anywhere below this directory, however deep."
+                )
+                .into(),
+                dfdu_l10n::tf!("largest.none", "No files below {}.", dir),
             ],
             keys: vec![
-                (first_key(Action::Parent), "parent directory"),
-                (first_key(Action::Close), "back to Files"),
+                (
+                    first_key(Action::Parent),
+                    dfdu_l10n::t!("empty.parent_dir", "parent directory"),
+                ),
+                (
+                    first_key(Action::Close),
+                    dfdu_l10n::t!("empty.back_files", "back to Files"),
+                ),
             ],
         };
         empty::draw(f, t, area, &e);
@@ -64,12 +74,20 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect) {
     for file in &l.files {
         tally.add(file.size, app.session.marks.contains(file.node));
     }
-    let found = format!(
-        " · the largest {} of {} files below {dir}",
+    let found = dfdu_l10n::tf!(
+        "largest.found",
+        " · the largest {} of {} files below {}",
         l.files.len(),
-        count(l.count)
+        count(l.count),
+        dir
     );
-    let mut lines = vec![review::summary(app, tally, "files", &found, width)];
+    let mut lines = vec![review::summary(
+        app,
+        tally,
+        dfdu_l10n::t!("noun.files", "files"),
+        &found,
+        width,
+    )];
     // The layout's gutter gives way to the checkbox.
     let row_width = width.saturating_sub(cells(CHECK_WIDTH + 1));
     let gutter = columns::layout(width, ColSet::default())
@@ -106,9 +124,9 @@ fn header(cols: &[(Col, u16)]) -> Vec<Span<'static>> {
     for (gap, c, w) in gaps(cols) {
         spans.push(blank(gap));
         spans.push(match c {
-            Col::Name => left("path".into(), w, Style::new()),
-            Col::Size | Col::Share => right(c.title().into(), w, Style::new()),
-            _ => left(c.title().into(), w, Style::new()),
+            Col::Name => left(dfdu_l10n::t!("col.path", "path").into(), w, Style::new()),
+            Col::Size | Col::Share => right(c.title_in(dfdu_l10n::lang()).into(), w, Style::new()),
+            _ => left(c.title_in(dfdu_l10n::lang()).into(), w, Style::new()),
         });
     }
     spans

@@ -17,51 +17,61 @@ use crate::input::line::{Edit, LineInput};
 use crate::input::line_keys;
 use crate::theme::Theme;
 use crate::view::input_spans;
-use dfdu_session::actions::{Found, search};
+use dfdu_session::actions::{Found, label, search_lang};
 
-/// The groups in the order they are shown, with their headings.
-const GROUPS: [(Group, &str); 6] = [
-    (Group::Navigate, "Navigate"),
-    (Group::Sort, "Sort"),
-    (Group::Display, "Display"),
-    (Group::Act, "Act"),
-    (Group::Panels, "Panels"),
-    (Group::Global, "Global"),
+/// The groups in the order they are shown, with the key and the English of their heading.
+const GROUPS: [(Group, &str, &str); 6] = [
+    (Group::Navigate, "help.group.navigate", "Navigate"),
+    (Group::Sort, "help.group.sort", "Sort"),
+    (Group::Display, "help.group.display", "Display"),
+    (Group::Act, "help.group.act", "Act"),
+    (Group::Panels, "help.group.panels", "Panels"),
+    (Group::Global, "help.group.global", "Global"),
 ];
 
-/// Below the keys, while nothing is searched.
-const NOTES: [&str; 4] = [
-    "Rows hold their order while you navigate; they re-sort 1.5 s after your last key, or when \
-     you press S.",
-    "In the delete dialog, p switches between the Trash and deleting permanently, s to staging: \
-     renamed aside at once, deleted after a minute. U puts back what was last moved to the Trash \
-     or staged.",
-    "In the Map view, arrows and hjkl move between tiles, Enter zooms in, and Backspace or < \
-     zooms out. Tiles keep their place until the rows re-sort.",
-    "Mouse: click selects, double-click opens, the wheel scrolls. Hold Shift to select text in \
-     the terminal while the mouse is on (--no-mouse turns it off).",
+/// Below the keys, while nothing is searched: the key of the note and its English.
+const NOTES: [(&str, &str); 4] = [
+    (
+        "help.note.order",
+        "Rows hold their order while you navigate; they re-sort 1.5 s after your last key, or when you press S.",
+    ),
+    (
+        "help.note.delete",
+        "In the delete dialog, p switches between the Trash and deleting permanently, s to staging: renamed aside at once, deleted after a minute. U puts back what was last moved to the Trash or staged.",
+    ),
+    (
+        "help.note.map",
+        "In the Map view, arrows and hjkl move between tiles, Enter zooms in, and Backspace or < zooms out. Tiles keep their place until the rows re-sort.",
+    ),
+    (
+        "help.note.mouse",
+        "Mouse: click selects, double-click opens, the wheel scrolls. Hold Shift to select text in the terminal while the mouse is on (--no-mouse turns it off).",
+    ),
 ];
 
 /// The first note: the views by key and name, how to step between them and what each covers.
 fn views_note() -> String {
     use crate::app::views::View;
+    let lang = dfdu_l10n::lang();
     let names: Vec<String> = (View::ALL.iter())
-        .map(|v| format!("{} {}", first_key(v.action()), v.name()))
+        .map(|v| format!("{} {}", first_key(v.action()), v.name_in(lang)))
         .collect();
     let (prev, next) = (first_key(Action::PrevView), first_key(Action::NextView));
     let scope = |whole: bool| {
         let named: Vec<&str> = (View::ALL.iter())
             .filter(|v| v.whole_scan() == whole)
-            .map(|v| v.name())
+            .map(|v| v.name_in(lang))
             .collect();
         named.join(", ")
     };
-    format!(
-        "Views: {}; {prev} and {next} step through them and {} goes back to {}. {} show the \
-         current directory; {} the whole scan.",
+    dfdu_l10n::tf!(
+        "help.views_note",
+        "Views: {}; {} and {} step through them and {} goes back to {}. {} show the current directory; {} the whole scan.",
         names.join(", "),
+        prev,
+        next,
         first_key(Action::Close),
-        View::Files.name(),
+        View::Files.name_in(lang),
         scope(false),
         scope(true),
     )
@@ -107,14 +117,22 @@ impl Help {
     /// The groups with the actions offered that match the search (all of them without one), in
     /// registry order, under their headings ([`search`]).
     fn rows(&self) -> Vec<(&'static str, Vec<Row>)> {
-        let groups = GROUPS.map(|(g, _)| g);
-        search(self.search.text(), self.read_only, &groups)
-            .into_iter()
-            .map(|(g, rows)| {
-                let heading = GROUPS.iter().find(|(x, _)| *x == g).map_or("", |(_, h)| h);
-                (heading, rows)
-            })
-            .collect()
+        let groups = GROUPS.map(|(g, _, _)| g);
+        search_lang(
+            self.search.text(),
+            self.read_only,
+            &groups,
+            dfdu_l10n::lang(),
+        )
+        .into_iter()
+        .map(|(g, rows)| {
+            let heading = GROUPS
+                .iter()
+                .find(|(x, _, _)| *x == g)
+                .map_or("", |(_, key, en)| dfdu_l10n::t(key, en));
+            (heading, rows)
+        })
+        .collect()
     }
 }
 
@@ -191,10 +209,17 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         .flatten()
         .unwrap_or_else(|| column(&groups, inner, t));
     if groups.is_empty() {
-        body.push(Line::styled(" nothing matches", t.fg_dim));
+        body.push(Line::styled(
+            dfdu_l10n::t!("ui.no_match", " nothing matches"),
+            t.fg_dim,
+        ));
     }
     if h.search.is_empty() {
-        for note in std::iter::once(views_note()).chain(NOTES.map(String::from)) {
+        for note in std::iter::once(views_note()).chain(
+            NOTES
+                .iter()
+                .map(|(key, en)| dfdu_l10n::t(key, en).to_owned()),
+        ) {
             body.push(Line::raw(""));
             body.extend(
                 wrap(&note, inner.saturating_sub(2))
@@ -222,7 +247,12 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
             spans.push(Span::raw(h.search.text().to_owned()));
         }
         spans.push(Span::styled(
-            format!("   {shown} of {}", offered(h.read_only).count()),
+            dfdu_l10n::tf!(
+                "help.counter",
+                "   {} of {}",
+                shown,
+                offered(h.read_only).count()
+            ),
             t.fg_dim,
         ));
         lines.push(Line::from(spans));
@@ -232,12 +262,16 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
     let mut block = Block::bordered()
         .border_type(BorderType::Thick)
         .border_style(t.border_focus)
-        .title(Span::styled(" Keys ", t.title));
+        .title(Span::styled(dfdu_l10n::t!("help.title", " Keys "), t.title));
     if !h.prompt_shown() {
-        block = block.title(Line::styled(" / search ", t.fg_dim).right_aligned());
+        block = block.title(
+            Line::styled(dfdu_l10n::t!("help.search_hint", " / search "), t.fg_dim).right_aligned(),
+        );
     }
     if top < max {
-        block = block.title_bottom(Line::styled(" ↓ more ", t.fg_dim).right_aligned());
+        block = block.title_bottom(
+            Line::styled(dfdu_l10n::t!("ui.more", " ↓ more "), t.fg_dim).right_aligned(),
+        );
     }
     f.render_widget(Clear, r);
     f.render_widget(Paragraph::new(lines).block(block), r);
@@ -301,9 +335,13 @@ fn row_lines(row: &Row, keys: usize, width: usize, t: &Theme) -> Vec<Line<'stati
     let indent = 1 + keys + 2;
     let room = width.saturating_sub(indent + 1).max(8);
     let label = if row.info.keys.is_empty() {
-        format!("{} {PALETTE_ONLY}", row.info.label)
+        format!(
+            "{} {}",
+            label(row.info),
+            dfdu_l10n::t!("help.palette_only", PALETTE_ONLY)
+        )
     } else {
-        row.info.label.to_owned()
+        label(row.info).to_owned()
     };
     wrap_at(&label, room)
         .into_iter()

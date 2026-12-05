@@ -237,19 +237,28 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         }
         if p.mounts.len() > MOUNTS_SHOWN {
             let more = p.mounts.len() - MOUNTS_SHOWN;
-            lines.push(Line::styled(format!(" and {more} more"), t.fg_dim));
+            lines.push(Line::styled(
+                dfdu_l10n::tf!("goto.and_more", " and {} more", more),
+                t.fg_dim,
+            ));
         }
         lines.push(Line::styled(
-            " ↑↓ pick a mount · Tab puts it here",
+            dfdu_l10n::t!("goto.mount_keys", " ↑↓ pick a mount · Tab puts it here"),
             t.fg_dim,
         ));
     } else if p.asking {
-        lines.push(Line::styled(" asking the host…", t.fg_dim));
+        lines.push(Line::styled(
+            dfdu_l10n::t!("goto.asking", " asking the host…"),
+            t.fg_dim,
+        ));
     } else if p.candidates.is_empty() {
         let note = if app.session.from_file.is_none() {
-            " Tab completes · Enter goes there · a folder outside the scan is scanned"
+            dfdu_l10n::t!(
+                "goto.note_full",
+                " Tab completes · Enter goes there · a folder outside the scan is scanned"
+            )
         } else {
-            " Enter goes there"
+            dfdu_l10n::t!("goto.note_enter", " Enter goes there")
         };
         lines.push(Line::styled(note, t.fg_dim));
     } else {
@@ -258,11 +267,20 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         }
         if p.candidates.len() > SHOWN {
             let more = p.candidates.len() - SHOWN;
-            lines.push(Line::styled(format!(" and {more} more"), t.fg_dim));
+            lines.push(Line::styled(
+                dfdu_l10n::tf!("goto.and_more", " and {} more", more),
+                t.fg_dim,
+            ));
         }
     }
     let width = super::width(area, 76);
-    super::dialog(f, area, width, " Go to folder ", lines)
+    super::dialog(
+        f,
+        area,
+        width,
+        dfdu_l10n::t!("goto.title", " Go to folder "),
+        lines,
+    )
 }
 
 #[cfg(test)]

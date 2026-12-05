@@ -84,13 +84,21 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         })
         .collect();
     if list.items.is_empty() {
-        lines.push(Line::styled(" Nothing to list.", t.fg_dim));
+        lines.push(Line::styled(
+            dfdu_l10n::t!("error_list.nothing", " Nothing to list."),
+            t.fg_dim,
+        ));
     }
-    let mut foot = String::from(" Enter go to it · Esc close");
+    let mut foot = String::from(dfdu_l10n::t!(
+        "error_list.keys",
+        " Enter go to it · Esc close"
+    ));
     if (list.items.len() as u64) < list.total {
-        foot.push_str(" · first ");
-        foot.push_str(&count(list.items.len() as u64));
-        foot.push_str(" shown");
+        foot.push_str(&dfdu_l10n::tf!(
+            "error_list.first_shown",
+            " · first {} shown",
+            count(list.items.len() as u64)
+        ));
     }
     // One wording in tests, so the frame snapshots are the same on every platform and as root.
     let hint = if cfg!(test) {
@@ -104,6 +112,11 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
     }
     lines.push(Line::raw(""));
     lines.push(Line::styled(foot, t.fg_dim));
-    let title = format!(" {} not read: {} ", count(list.total), list.summary());
+    let title = dfdu_l10n::tf!(
+        "error_list.title",
+        " {} not read: {} ",
+        count(list.total),
+        list.summary()
+    );
     super::dialog(f, area, area.width.saturating_sub(4).min(100), title, lines)
 }

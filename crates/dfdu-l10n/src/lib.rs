@@ -82,12 +82,40 @@ pub fn t(key: &'static str, en: &'static str) -> &'static str {
 }
 
 /// [`t`] as a macro, for call sites that read better without it: `t!("help.group.navigate",
-/// "Navigate")`. The result is `&'static str`; wrap it in `format!` where formatting is
-/// needed.
+/// "Navigate")`. The result is `&'static str`; for the strings that carry numbers or names
+/// use [`tf!`], whose template comes from the tables.
 #[macro_export]
 macro_rules! t {
     ($key:literal, $en:expr) => {
         $crate::t($key, $en)
+    };
+}
+
+/// The text of `key` in the current language with each `{}` replaced by the next argument,
+/// the way `format!` does with a literal template. [`t`] returns the text as it is; this is
+/// for the strings that carry numbers or names. Placeholders are filled in order; a template
+/// with fewer of them than arguments shows only as many as it has.
+pub fn tf(key: &'static str, en: &'static str, args: &[&dyn std::fmt::Display]) -> String {
+    let template = t(key, en);
+    let mut args = args.iter();
+    let mut out = String::with_capacity(template.len());
+    let mut rest = template;
+    while let Some(pos) = rest.find("{}") {
+        out.push_str(&rest[..pos]);
+        if let Some(a) = args.next() {
+            out.push_str(&a.to_string());
+        }
+        rest = &rest[pos + 2..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// [`tf`] as a macro, shaped like `format!`: `tf!("confirm.entries", "{} entries", n)`.
+#[macro_export]
+macro_rules! tf {
+    ($key:literal, $en:literal $(, $arg:expr)* $(,)?) => {
+        $crate::tf($key, $en, &[ $( &$arg ),* ])
     };
 }
 
@@ -143,8 +171,24 @@ mod tests {
         assert_eq!(lang(), Lang::ZhCn);
         // A key the table has no entry for falls back to the English of the call site.
         assert_eq!(t("no.such.key", "english"), "english");
+        // Placeholders are substituted in the Chinese template.
+        let n = 3usize;
+        assert_eq!(tf("confirm.entries", "{} entries", &[&n]), "3 个条目");
         set_lang(Lang::En);
         assert_eq!(lang(), Lang::En);
+        assert_eq!(tf("confirm.entries", "{} entries", &[&n]), "3 entries");
         set_lang(before);
+    }
+
+    #[test]
+    fn tf_replaces_each_placeholder_in_order() {
+        let one = String::from("x");
+        let two = 42;
+        assert_eq!(
+            tf("no.entry.key", "{}-{}-{}", &[&one, &two, &one]),
+            "x-42-x"
+        );
+        assert_eq!(tf("no.entry.key", "{}", &[&one, &two]), "x");
+        assert_eq!(tf("no.entry.key", "plain", &[]), "plain");
     }
 }

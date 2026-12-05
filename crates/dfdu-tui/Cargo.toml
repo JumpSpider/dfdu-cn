@@ -20,6 +20,7 @@ dfdu-sys.workspace = true
 dfdu-store.workspace = true
 dfdu-dupes.workspace = true
 dfdu-session.workspace = true
+dfdu-l10n.workspace = true
 crossbeam-channel.workspace = true
 ratatui.workspace = true
 unicode-width.workspace = true

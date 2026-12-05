@@ -52,10 +52,10 @@ fn help_lists_every_action() {
     for info in ACTIONS {
         assert!(squeezed.contains(info.label), "{}\n{frame}", info.label);
     }
-    for (_, heading) in GROUPS {
+    for (_, _, heading) in GROUPS {
         assert!(words.contains(&heading), "{heading}\n{frame}");
     }
-    for note in NOTES {
+    for (_, note) in NOTES {
         assert!(squeezed.contains(note), "{note}\n{frame}");
     }
 }
@@ -68,7 +68,7 @@ fn help_groups_in_two_columns_when_wide() {
     let frame = text(&buf);
     insta::assert_snapshot!("help_100x30", frame);
     let rows = inside(&frame);
-    let headings = |r: &str| GROUPS.iter().filter(|(_, h)| r.contains(h)).count();
+    let headings = |r: &str| GROUPS.iter().filter(|(_, _, h)| r.contains(h)).count();
     assert!(rows[0].starts_with(" Navigate"), "{frame}");
     assert_eq!(headings(rows[0]), 2, "a group heads each column: {frame}");
     assert_eq!(app.areas.overlay.expect("help area").width, 96);
@@ -87,7 +87,7 @@ fn help_is_one_column_when_narrow() {
     let frame = render(&mut app, t0, 60, 50);
     let rows = inside(&frame);
     for r in &rows {
-        let headings = GROUPS.iter().filter(|(_, h)| r.contains(h)).count();
+        let headings = GROUPS.iter().filter(|(_, _, h)| r.contains(h)).count();
         assert!(headings <= 1, "{frame}");
     }
     assert_eq!(rows[0].trim_end(), " Navigate", "{frame}");

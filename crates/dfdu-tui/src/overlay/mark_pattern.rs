@@ -69,10 +69,15 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
     let mut prompt = vec![Span::styled(" glob", t.key), Span::raw(" ")];
     prompt.extend(input_spans(&p.input, Style::new(), t.key));
     let note = match &p.matches {
-        None => Line::styled(" such as *.log or IMG_????.jpg", t.fg_dim),
+        None => Line::styled(
+            dfdu_l10n::t!("mark_pattern.example", " such as *.log or IMG_????.jpg"),
+            t.fg_dim,
+        ),
         Some(Ok(n)) => Line::styled(
-            format!(
-                " {n} of {} names here match · Enter marks them",
+            dfdu_l10n::tf!(
+                "mark_pattern.matched",
+                " {} of {} names here match · Enter marks them",
+                n,
                 app.session.list.rows.len()
             ),
             t.fg_dim,
@@ -84,7 +89,7 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         f,
         area,
         width,
-        " Mark by pattern ",
+        dfdu_l10n::t!("mark_pattern.title", " Mark by pattern "),
         vec![Line::from(prompt), note],
     )
 }

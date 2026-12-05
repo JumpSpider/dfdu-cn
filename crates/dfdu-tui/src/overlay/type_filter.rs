@@ -115,19 +115,34 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         .max((cursor + 1).saturating_sub(fit));
     p.scroll.set(top);
 
-    let mut prompt = vec![Span::styled(" type or extension:", t.key), Span::raw(" ")];
+    let mut prompt = vec![
+        Span::styled(
+            dfdu_l10n::t!("type_filter.prompt", " type or extension:"),
+            t.key,
+        ),
+        Span::raw(" "),
+    ];
     prompt.extend(input_spans(&p.input, Style::new(), t.key));
     let mut lines = vec![Line::from(prompt)];
     if app.session.snap.breakdown.is_none() {
-        lines.push(Line::styled(" reading…", t.fg_dim));
+        lines.push(Line::styled(
+            dfdu_l10n::t!("type_filter.reading", " reading…"),
+            t.fg_dim,
+        ));
     } else if rows.is_empty() {
-        lines.push(Line::styled(" nothing matches", t.fg_dim));
+        lines.push(Line::styled(
+            dfdu_l10n::t!("ui.no_match", " nothing matches"),
+            t.fg_dim,
+        ));
     }
     // The size and file count of each row, right-aligned to the widest of each.
     let numbers: Vec<(String, String)> = rows
         .iter()
         .map(|(_, tot)| {
-            let files = format!("{} file{}", count(tot.items), plural(tot.items));
+            let files = match dfdu_l10n::lang() {
+                dfdu_l10n::Lang::En => format!("{} file{}", count(tot.items), plural(tot.items)),
+                dfdu_l10n::Lang::ZhCn => format!("{} 个文件", count(tot.items)),
+            };
             (human(app.session.size_mode.of(tot)), files)
         })
         .collect();
@@ -149,7 +164,10 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
             "[ ]"
         };
         let (label, kind) = match row {
-            Row::All => ("all files".to_string(), String::new()),
+            Row::All => (
+                dfdu_l10n::t!("type_filter.all", "all files").to_string(),
+                String::new(),
+            ),
             Row::Type(ty) => (ty.name().to_string(), String::new()),
             Row::Ext(e) => (format!(".{e}"), e.file_type().name().to_string()),
         };
@@ -167,9 +185,13 @@ pub fn draw(f: &mut Frame, app: &App, area: Rect) -> Rect {
         lines.push(line);
     }
     let title = if app.session.types.is_empty() {
-        " File types ".to_string()
+        dfdu_l10n::t!("type_filter.title", " File types ").to_string()
     } else {
-        format!(" File types: {} ", app.session.types)
+        dfdu_l10n::tf!(
+            "type_filter.title_with",
+            " File types: {} ",
+            app.session.types
+        )
     };
     f.render_widget(Clear, rect);
     f.render_widget(

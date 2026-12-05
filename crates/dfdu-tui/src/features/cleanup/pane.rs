@@ -78,13 +78,16 @@ pub(super) fn draw(f: &mut Frame, app: &App, area: Rect, t: &crate::theme::Theme
     let keys = |intro: String| {
         let mut spans = vec![Span::raw(intro)];
         if !ro {
-            spans.extend([Span::styled("y", t.key), Span::raw(" run it  ")]);
+            spans.extend([
+                Span::styled("y", t.key),
+                Span::raw(dfdu_l10n::t!("cleanup.run_it", " run it  ")),
+            ]);
         }
         spans.extend([
             Span::styled("v", t.key),
-            Span::raw(" other form  "),
+            Span::raw(dfdu_l10n::t!("cleanup.other_form", " other form  ")),
             Span::styled("Esc", t.key),
-            Span::raw(" close"),
+            Span::raw(dfdu_l10n::t!("cleanup.close", " close")),
         ]);
         Line::from(spans)
     };
@@ -92,24 +95,41 @@ pub(super) fn draw(f: &mut Frame, app: &App, area: Rect, t: &crate::theme::Theme
         None if p.id == 0 => {
             let argv = dfdu_engine::shown_argv(command);
             keys(if ro {
-                format!(" Would run {argv} (not in read-only mode). ")
+                dfdu_l10n::tf!(
+                    "cleanup.would_run",
+                    " Would run {} (not in read-only mode). ",
+                    argv
+                )
             } else {
-                format!(" Runs {argv}. ")
+                dfdu_l10n::tf!("cleanup.runs", " Runs {}. ", argv)
             })
         }
-        None => Line::styled(" running…", t.fg_dim),
+        None => Line::styled(dfdu_l10n::t!("cleanup.running", " running…"), t.fg_dim),
         Some(Ok(())) if p.dry_run => keys(if ro {
-            " That was the dry run; read-only mode runs nothing more. ".into()
+            dfdu_l10n::t!(
+                "cleanup.dry_run_ro",
+                " That was the dry run; read-only mode runs nothing more. "
+            )
+            .into()
         } else {
-            " That was the dry run. ".into()
+            dfdu_l10n::t!("cleanup.dry_run", " That was the dry run. ").into()
         }),
-        Some(Ok(())) => Line::styled(" Done; the directory is rescanned.", t.status_ok),
-        Some(Err(e)) => Line::styled(format!(" Failed: {e}"), t.status_error),
+        Some(Ok(())) => Line::styled(
+            dfdu_l10n::t!("cleanup.done", " Done; the directory is rescanned."),
+            t.status_ok,
+        ),
+        Some(Err(e)) => Line::styled(
+            dfdu_l10n::tf!("cleanup.failed", " Failed: {}", e),
+            t.status_error,
+        ),
     };
     lines.push(state);
     if p.armed {
         lines.push(Line::styled(
-            " This form removes more than the default: press y again to run it.",
+            dfdu_l10n::t!(
+                "cleanup.armed",
+                " This form removes more than the default: press y again to run it."
+            ),
             t.status_warn,
         ));
     }

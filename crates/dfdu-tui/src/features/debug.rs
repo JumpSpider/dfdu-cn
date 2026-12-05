@@ -66,7 +66,10 @@ pub fn draw(f: &mut Frame, app: &App, body: Rect) -> Option<Rect> {
     let block = Block::bordered()
         .border_type(BorderType::Rounded)
         .border_style(app.theme.border)
-        .title(Span::styled(" Debug ", app.theme.title));
+        .title(Span::styled(
+            dfdu_l10n::t!("debug.title", " Debug "),
+            app.theme.title,
+        ));
     f.render_widget(Paragraph::new(lines).block(block), r);
     Some(r)
 }

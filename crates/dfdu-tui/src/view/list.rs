@@ -189,7 +189,7 @@ fn header(app: &App, cols: &[(Col, u16)]) -> Line<'static> {
         spans.push(blank(gap));
         let title = match c {
             Col::Delta => growth::column_title(app),
-            c => c.title().to_owned(),
+            c => c.title_in(dfdu_l10n::lang()).to_owned(),
         };
         let title = if Span::raw(&title).width() > usize::from(w) {
             String::new()

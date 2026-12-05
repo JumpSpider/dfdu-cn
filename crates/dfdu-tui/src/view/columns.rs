@@ -57,6 +57,24 @@ impl Col {
             Col::Name => "name",
         }
     }
+
+    /// The column header in `lang`.
+    pub fn title_in(self, lang: dfdu_l10n::Lang) -> &'static str {
+        match lang {
+            dfdu_l10n::Lang::En => self.title(),
+            dfdu_l10n::Lang::ZhCn => match self {
+                Col::Gutter | Col::Bar => "",
+                Col::Size => "大小",
+                Col::Share => "占比",
+                Col::Items => "项目",
+                Col::Mtime => "修改时间",
+                Col::Delta => "Δ",
+                Col::Shared => "↔",
+                Col::Category => "分类",
+                Col::Name => "名称",
+            },
+        }
+    }
 }
 
 /// The name never gets fewer cells than this while another column could make room.
@@ -116,9 +134,15 @@ impl Columns {
     /// The status line after `c`.
     pub fn describe(self) -> &'static str {
         match self {
-            Columns::Items => "columns: items and change since the last scan",
-            Columns::ItemsMtime => "columns: items, modified and change since the last scan",
-            Columns::None => "columns: size and share only",
+            Columns::Items => dfdu_l10n::t!(
+                "col.status.items",
+                "columns: items and change since the last scan"
+            ),
+            Columns::ItemsMtime => dfdu_l10n::t!(
+                "col.status.items_mtime",
+                "columns: items, modified and change since the last scan"
+            ),
+            Columns::None => dfdu_l10n::t!("col.status.none", "columns: size and share only"),
         }
     }
 

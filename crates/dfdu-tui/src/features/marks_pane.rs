@@ -112,7 +112,11 @@ pub fn key(app: &mut App, k: &KeyEvent) -> Option<Vec<Effect>> {
             app.session.status = None;
             if app.session.marks.is_empty() && !app.session.read_only {
                 let space = first_key(Action::ToggleMark);
-                app.session.status = Some(format!("nothing is marked: {space} in the list marks"));
+                app.session.status = Some(dfdu_l10n::tf!(
+                    "marks.no_marks_status",
+                    "nothing is marked: {} in the list marks",
+                    space
+                ));
             } else {
                 fx = keys::run(app, a);
             }
@@ -141,26 +145,44 @@ fn label(app: &App, it: &marks::Item) -> String {
 fn head(app: &App) -> Vec<Line<'static>> {
     let t = &app.theme;
     let (total, scanning) = app.session.marks.total();
-    let at_least = if scanning { "at least " } else { "" };
+    let at_least = if scanning {
+        dfdu_l10n::t!("word.at_least", "at least ")
+    } else {
+        ""
+    };
     let n = app.session.marks.items().len();
     let marked = Line::from(vec![
         Span::styled("● ", t.mark),
-        Span::raw(format!("{n} marked, {at_least}{}", human(total))),
+        Span::raw(dfdu_l10n::tf!(
+            "marks.marked_line",
+            "{} marked, {}{}",
+            n,
+            at_least,
+            human(total)
+        )),
     ]);
     let frees = match session::estimate(&app.session) {
         Some(e) => {
             let stays = e.linked_out + e.shared_out;
-            let mut s = format!(
+            let mut s = dfdu_l10n::tf!(
+                "marks.would_free",
                 "would free {}{}",
-                if e.scanning { "at least " } else { "about " },
+                if e.scanning {
+                    dfdu_l10n::t!("word.at_least", "at least ")
+                } else {
+                    dfdu_l10n::t!("word.about", "about ")
+                },
                 human(e.bytes)
             );
             if stays > 0 {
-                s.push_str(&format!("; {} stays", human(stays)));
+                s.push_str(&dfdu_l10n::tf!("marks.stays", "; {} stays", human(stays)));
             }
             Line::styled(s, if stays > 0 { t.status_warn } else { t.fg_dim })
         }
-        None => Line::styled("would free: estimating…", t.fg_dim),
+        None => Line::styled(
+            dfdu_l10n::t!("marks.estimating", "would free: estimating…"),
+            t.fg_dim,
+        ),
     };
     vec![marked, frees, Line::raw("")]
 }
@@ -169,13 +191,15 @@ fn head(app: &App) -> Vec<Line<'static>> {
 fn empty(app: &App) -> Vec<Line<'static>> {
     let t = &app.theme;
     vec![
-        Line::raw("Nothing is marked."),
+        Line::raw(dfdu_l10n::t!("marks.nothing_marked", "Nothing is marked.")),
         Line::raw(""),
         Line::styled(
-            format!(
-                "In the list, {} marks the selected entry and {} a range; here, {INVERT_KEY} inverts the marks of the current directory. Marks stay as you move between directories.",
+            dfdu_l10n::tf!(
+                "marks.empty_hint",
+                "In the list, {} marks the selected entry and {} a range; here, {} inverts the marks of the current directory. Marks stay as you move between directories.",
                 first_key(Action::ToggleMark),
                 first_key(Action::RangeMark),
+                INVERT_KEY,
             ),
             t.fg_dim,
         ),
@@ -189,7 +213,10 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect) {
     let mut block = Block::bordered()
         .border_type(BorderType::Thick)
         .border_style(t.border_focus)
-        .title(Span::styled(" Marks ", t.title));
+        .title(Span::styled(
+            dfdu_l10n::t!("marks.title", " Marks "),
+            t.title,
+        ));
     let inner = block.inner(area);
     if app.session.marks.is_empty() {
         let text = empty(app);
@@ -226,7 +253,9 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect) {
         });
     }
     if p.scroll + fit < items.len() {
-        block = block.title_bottom(Line::styled(" ↓ more ", t.fg_dim).right_aligned());
+        block = block.title_bottom(
+            Line::styled(dfdu_l10n::t!("ui.more", " ↓ more "), t.fg_dim).right_aligned(),
+        );
     }
     let shown = format!(" {}/{} ", at + 1, items.len());
     block = block.title_bottom(Line::styled(shown, t.fg_dim).left_aligned());

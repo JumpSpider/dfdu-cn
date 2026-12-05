@@ -12,6 +12,7 @@ mod blocked;
 mod btrfs;
 mod columns;
 mod frames;
+mod lang;
 mod matrix;
 mod navigation;
 mod read_only;

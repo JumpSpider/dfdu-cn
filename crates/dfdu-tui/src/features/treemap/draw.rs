@@ -88,24 +88,35 @@ pub fn draw(f: &mut Frame, app: &mut App, area: Rect, now: Instant) {
     }
     draw_legend(f, app, legend, &slots);
     if l.tiles.is_empty() {
-        let e = Empty {
-            title: "Map",
-            text: vec![
-                "Shows this directory as tiles sized by what they hold; inside the selected \
-                 tile, what Enter opens."
-                    .into(),
+        let e =
+            Empty {
+                title: crate::app::views::View::Map.name_in(dfdu_l10n::lang()),
+                text: vec![
+                dfdu_l10n::t!(
+                    "treemap.desc",
+                    "Shows this directory as tiles sized by what they hold; inside the selected \
+                     tile, what Enter opens."
+                )
+                .into(),
                 if app.session.filter.active() {
-                    "Nothing here matches the filter.".into()
+                    dfdu_l10n::t!("treemap.no_match_filter", "Nothing here matches the filter.")
+                        .into()
                 } else {
-                    "This directory is empty.".into()
+                    dfdu_l10n::t!("treemap.empty_dir", "This directory is empty.").into()
                 },
             ],
-            keys: vec![
-                // The map takes the arrows to move between tiles.
-                ("Backspace", "parent directory"),
-                (first_key(Action::Close), "back to Files"),
-            ],
-        };
+                keys: vec![
+                    // The map takes the arrows to move between tiles.
+                    (
+                        "Backspace",
+                        dfdu_l10n::t!("empty.parent_dir", "parent directory"),
+                    ),
+                    (
+                        first_key(Action::Close),
+                        dfdu_l10n::t!("empty.back_files", "back to Files"),
+                    ),
+                ],
+            };
         empty::draw(f, &app.theme, map, &e);
         return;
     }
