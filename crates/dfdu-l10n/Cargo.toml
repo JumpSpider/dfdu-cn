@@ -1,0 +1,12 @@
+[package]
+name = "dfdu-l10n"
+description = "Localisation: the process language and the static Chinese text tables"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+
+[lints]
+workspace = true

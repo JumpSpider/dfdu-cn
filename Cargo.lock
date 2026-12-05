@@ -1455,6 +1455,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "dfdu-l10n"
+version = "0.6.0"
+
+[[package]]
 name = "dfdu-rules"
 version = "0.6.0"
 dependencies = [

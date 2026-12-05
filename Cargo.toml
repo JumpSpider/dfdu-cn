@@ -7,6 +7,7 @@ default-members = [
     "crates/dfdu-dupes",
     "crates/dfdu-engine",
     "crates/dfdu-hangfs",
+    "crates/dfdu-l10n",
     "crates/dfdu-rules",
     "crates/dfdu-scan",
     "crates/dfdu-session",
@@ -37,6 +38,7 @@ dfdu-tui = { path = "crates/dfdu-tui", version = "0.6.0" }
 dfdu-session = { path = "crates/dfdu-session", version = "0.6.0" }
 dfdu-sys = { path = "crates/dfdu-sys", version = "0.6.0" }
 dfdu-store = { path = "crates/dfdu-store", version = "0.6.0" }
+dfdu-l10n = { path = "crates/dfdu-l10n", version = "0.6.0" }
 dfdu-bench = { path = "crates/dfdu-bench" }
 dfdu-dupes = { path = "crates/dfdu-dupes", version = "0.6.0" }
 dfdu-update = { path = "crates/dfdu-update", version = "0.6.0", default-features = false }
