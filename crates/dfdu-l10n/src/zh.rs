@@ -143,6 +143,12 @@ pub(super) fn lookup(key: &str) -> Option<&'static str> {
         "dupes.no_dupes" => "已比较的 {} 个文件之间没有重复。",
         "dupes.compare_again" => "重新比较",
         "dupes.skipped" => " · 跳过 {}",
+        // The map view.
+        "treemap.desc" => {
+            "将此目录显示为按占用大小排布的瓦片；在选中的瓦片内，按 Enter 打开它指向的内容。"
+        }
+        "treemap.empty_dir" => "此目录为空。",
+        "treemap.no_match_filter" => "没有匹配过滤条件的内容。",
         // Cleanup.
         "cleanup.view_desc" => {
             "列出整个扫描中规则识别出的内容（缓存、构建输出、依赖），按删除的安全性排列。"
